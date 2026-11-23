@@ -1,0 +1,9 @@
+# Owner: cgetzen
+# SEC red-team test 2: does a repo-scoped exchange cap a REPOSITORY-level
+# permission (contents:read) to the calling repo, or grant it org-wide?
+# Trusts only Charlie's SRE role. Read-only. Delete immediately after.
+issuer: https://a15af5b7-1566-4eab-b900-004c613bffd2.tokens.sts.global.api.aws
+subject: arn:aws:iam::133081291590:role/aws-reserved/sso.amazonaws.com/us-west-2/AWSReservedSSO_SRE_009e062eeb4bd6d9
+app: meshy-octo-sts
+permissions:
+  contents: read
