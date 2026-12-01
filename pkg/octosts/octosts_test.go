@@ -335,6 +335,20 @@ func TestExchange(t *testing.T) {
 			}
 		})
 	}
+
+	// A policy with no permissions gets no token: GitHub may treat a token
+	// request without permissions as one for everything the app holds.
+	for _, scope := range []string{"org", "org/.github"} {
+		t.Run("no permissions "+scope, func(t *testing.T) {
+			_, err := sts.Exchange(ctx, &v1.ExchangeRequest{Identity: "noperms", Scopes: []string{scope}})
+			if got := status.Code(err); got != codes.PermissionDenied {
+				t.Fatalf("Exchange() = %v, want PermissionDenied", err)
+			}
+			if !strings.Contains(err.Error(), "no permissions") {
+				t.Errorf("Exchange() = %v, want an error naming the missing permissions", err)
+			}
+		})
+	}
 }
 
 // TestExchangeMismatchDoesNotLeakPolicy verifies that a caller whose token does

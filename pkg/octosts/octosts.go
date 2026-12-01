@@ -397,6 +397,14 @@ func (s *sts) Exchange(ctx context.Context, request *pboidc.ExchangeRequest) (_ 
 			e.Error = cerr.Error()
 			return status.Error(codes.PermissionDenied, "token does not match trust policy")
 		}
+		// A token request with no permissions isn't a token with none: GitHub
+		// may give it everything the installation holds. Checked after the
+		// token matched, so only a caller the policy trusts learns this.
+		if tp.Permissions == (github.InstallationPermissions{}) {
+			clog.FromContext(ctx).Warn("trust policy grants no permissions")
+			e.Error = "trust policy grants no permissions"
+			return status.Error(codes.PermissionDenied, "trust policy grants no permissions")
+		}
 		if tp.CallerRepository {
 			if cerr := tp.setCallerRepositoryScope(tok); cerr != nil {
 				clog.FromContext(ctx).Warnf("invalid caller repository claim: %v", cerr)
